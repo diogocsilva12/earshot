@@ -25,11 +25,12 @@ final class BluetoothLink: NSObject, ControlTransport {
         permission = CBCentralManager(delegate: self, queue: .main)
     }
 
-    static var isBlocked: Bool { [.denied, .restricted].contains(CBManager.authorization) }
+    /// Also true until the person answers the first prompt. macOS asks again after an update, because the app is not notarized.
+    static var isBlocked: Bool { CBManager.authorization != .allowedAlways }
 
     /// Matched by name once, then by address so renaming the buds does not lose them.
     var device: IOBluetoothDevice? {
-        guard CBManager.authorization == .allowedAlways else { return nil }
+        guard !Self.isBlocked else { return nil }
         let paired = IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
         let saved = UserDefaults.standard.string(forKey: Self.savedAddress)
         if let known = paired.first(where: { $0.addressString == saved }) { return known }
@@ -41,7 +42,7 @@ final class BluetoothLink: NSObject, ControlTransport {
     var isConnected: Bool { device?.isConnected() ?? false }
 
     func connect() async throws {
-        guard let device else { throw BudsError.notPaired }
+        guard let device else { throw Self.isBlocked ? BudsError.notAllowed : BudsError.notPaired }
         guard !device.isConnected() else { return }
         guard connecting == nil else { throw BudsError.notConnected }
         try await withCheckedThrowingContinuation { continuation in
@@ -59,7 +60,7 @@ final class BluetoothLink: NSObject, ControlTransport {
     // MARK: Control channel
 
     func open() async throws {
-        guard let device else { throw BudsError.notPaired }
+        guard let device else { throw Self.isBlocked ? BudsError.notAllowed : BudsError.notPaired }
         guard device.isConnected() else { throw BudsError.notConnected }
         var id = Self.usualChannel
         device.getServiceRecord(for: Self.controlService)?.getRFCOMMChannelID(&id)
@@ -136,7 +137,7 @@ final class BluetoothLink: NSObject, ControlTransport {
 
 extension BluetoothLink: @preconcurrency CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        if CBManager.authorization == .allowedAlways, connectNotification == nil {
+        if !Self.isBlocked, connectNotification == nil {
             connectNotification = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(connected(_:device:)))
             if let device, device.isConnected() { watchForDisconnect(device) }
         }

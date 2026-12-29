@@ -9,10 +9,11 @@ public protocol ControlTransport: AnyObject {
 }
 
 public enum BudsError: Error, Equatable, Sendable {
-    case notPaired, notConnected, refused, noAnswer, channelClosed, rejected(UInt8), notConfirmed, unsupported, beingWorn
+    case notAllowed, notPaired, notConnected, refused, noAnswer, channelClosed, rejected(UInt8), notConfirmed, unsupported, beingWorn
 
     public var message: String {
         switch self {
+        case .notAllowed: "Allow Bluetooth for Earshot in System Settings > Privacy & Security > Bluetooth."
         case .notPaired: "Pair the buds with this Mac in Bluetooth settings first."
         case .notConnected: "The buds are not connected to this Mac."
         case .refused: "The buds refused the control connection. Quit the Xiaomi Earbuds app on your phone. If that does not help, put both buds in the case, close it for 5 seconds and try again."

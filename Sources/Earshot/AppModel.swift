@@ -89,7 +89,7 @@ final class AppModel {
                 link.disconnect()
                 _ = await firstValue(within: 3) { self.link.isConnected ? nil : true }
             } catch {
-                guard attempt < 3, error as? BudsError != .notPaired else { throw error }
+                guard attempt < 3, ![.notAllowed, .notPaired].contains(error as? BudsError) else { throw error }
                 try await Task.sleep(for: .seconds(1))
             }
         }

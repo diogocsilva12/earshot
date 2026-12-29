@@ -27,7 +27,7 @@ For Macs with Apple silicon:
 1. Download [**Earshot.dmg**](https://github.com/diogocsilva12/earshot/releases/latest/download/Earshot.dmg), open it, and drag Earshot onto Applications.
 2. Open Earshot from Applications. macOS blocks it the first time, because the app is not notarized by Apple.
 3. Go to **System Settings > Privacy & Security**, scroll down, and click **Open Anyway**.
-4. Allow Bluetooth when macOS asks.
+4. Allow Bluetooth when macOS asks. It asks again after each update.
 
 ### Build from source
 
