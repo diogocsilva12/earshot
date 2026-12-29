@@ -72,3 +72,7 @@ Written from scratch using the protocol notes published by
 [Redmi Buds Bar](https://github.com/robin-liquidium/redmi-buds-bar),
 [xiaomi-earbuds](https://github.com/LiemFrans/xiaomi-earbuds) and
 [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge).
+
+## License
+
+[MIT](LICENSE)
